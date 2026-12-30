@@ -784,11 +784,9 @@ impl Store {
         let mut project = ProjectData::from_document(document, pid, source)?;
         project.model.options.do_level = level;
         self.load_drag_options(id, &mut project)?;
-        openxer_engine::drag::fill_critical_path_drag(&mut project.model)?;
         Ok(project)
     }
     fn load_drag_options(&self, id: i64, project: &mut ProjectData) -> Result<(), String> {
-        project.model.options.compute_drag = true;
         if let Some(hours) = self.preference(&format!("drag_float_hours:{id}"))? {
             if let Ok(n) = hours.parse::<i64>() {
                 project.model.options.drag_float_hours = n.max(0);
@@ -922,7 +920,7 @@ pub fn adopt_document(p: &mut ProjectData, mut doc: Document) -> Result<(), Stri
     doc.warnings = p.document.warnings.clone();
     let mut q = ProjectData::from_document(doc, p.model.project.proj_id, p.source_name.clone())?;
     q.model.options.do_level = p.model.options.do_level;
-    q.model.options.compute_drag = true;
+    q.model.options.compute_drag = p.model.options.compute_drag;
     // Workspace dictionary reconciliation can reorder rows. Drag is
     // calculated in memory and has no field in the serialized document.
     let drag: HashMap<_, _> = p

@@ -506,8 +506,20 @@ pub(super) fn schedule_single(
     model: &mut Model,
     inputs: &openxer_engine::features::LevelingInputs,
 ) -> Result<Vec<i64>, String> {
+    with_drag(model, |m| scheduler::schedule_with_resources_report(m, inputs))
+}
+
+// Keep this runtime switch out of project comparisons, exports and undo.
+fn with_drag<T>(model: &mut Model, calculate: impl FnOnce(&mut Model) -> T) -> T {
+    let previous = model.options.compute_drag;
     model.options.compute_drag = true;
-    scheduler::schedule_with_resources_report(model, inputs)
+    let result = calculate(model);
+    model.options.compute_drag = previous;
+    result
+}
+
+pub(super) fn fill_drag(model: &mut Model) -> Result<(), String> {
+    with_drag(model, openxer_engine::drag::fill_critical_path_drag)
 }
 
 pub(super) fn schedule_model(

@@ -2197,7 +2197,7 @@ fn default_options(current: &ScheduleOptions) -> ScheduleOptions {
         float_paths_use_total: true,
         max_float_paths: 10,
         float_paths_end_activity: None,
-        compute_drag: true,
+        compute_drag: false,
         drag_float_hours: 0,
         ..current.clone()
     }

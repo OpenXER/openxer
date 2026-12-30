@@ -81,6 +81,9 @@ impl App {
         }
         self.forget_synced(&p);
         self.project = p;
+        if let Err(error) = scheduling::fill_drag(&mut self.project.model) {
+            self.error(error);
+        }
         self.open_set.active = None;
         self.history = history::History::new(&self.project);
         self.open_set.steps_seen = 0;

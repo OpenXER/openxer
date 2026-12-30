@@ -714,6 +714,8 @@ fn launch(args: &[std::ffi::OsString], fatal: impl FnOnce(&str)) -> Option<Start
             if let Err(error) = schedule_model(&mut project.model, &project.resources) {
                 initial_error = Some(error);
             }
+        } else if let Err(error) = scheduling::fill_drag(&mut project.model) {
+            initial_error = Some(error);
         }
         // The dictionary before the sample joins it: what the sample adds is
         // the sample's own, and goes when the sample is removed.

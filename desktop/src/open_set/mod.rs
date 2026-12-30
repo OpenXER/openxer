@@ -107,8 +107,8 @@ impl OpenSet {
 /// workspace database.
 pub(crate) fn empty_placeholder() -> ProjectData {
     let mut cal = openxer_xer::calendar_data::CalendarData::default();
-    for day in 1..=5 {
-        cal.week[day] = vec![(8 * 60, 12 * 60), (13 * 60, 17 * 60)];
+    for day in &mut cal.week[1..=5] {
+        *day = vec![(8 * 60, 12 * 60), (13 * 60, 17 * 60)];
     }
     let cal_text = cal.serialize();
     let text = format!(

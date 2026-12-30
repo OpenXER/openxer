@@ -85,8 +85,8 @@ mod toolbars;
 mod ui_batch1_renders;
 #[cfg(test)]
 mod ui_batch3_renders;
-mod user_prefs;
 mod updates;
+mod user_prefs;
 mod util;
 mod view;
 mod views;

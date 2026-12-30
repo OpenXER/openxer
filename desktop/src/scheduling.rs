@@ -506,7 +506,9 @@ pub(super) fn schedule_single(
     model: &mut Model,
     inputs: &openxer_engine::features::LevelingInputs,
 ) -> Result<Vec<i64>, String> {
-    with_drag(model, |m| scheduler::schedule_with_resources_report(m, inputs))
+    with_drag(model, |m| {
+        scheduler::schedule_with_resources_report(m, inputs)
+    })
 }
 
 // Keep this runtime switch out of project comparisons, exports and undo.

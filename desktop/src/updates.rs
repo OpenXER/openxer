@@ -228,28 +228,28 @@ impl App {
                     "updates_retry",
                     16.,
                     247.,
-                    106.,
-                    26.,
+                    kit::BUTTON.x,
+                    kit::BUTTON.y,
                     "Check Again",
                     false,
                     state.pending.is_none(),
                 );
                 let browse = c.button(
                     "updates_browse",
-                    174.,
+                    196.,
                     247.,
                     172.,
-                    26.,
+                    kit::BUTTON.y,
                     "GitHub Downloads...",
                     false,
                     true,
                 );
                 let close = c.button(
                     "updates_close",
-                    354.,
+                    376.,
                     247.,
-                    130.,
-                    26.,
+                    kit::BUTTON.x,
+                    kit::BUTTON.y,
                     if state.release.is_some() {
                         "Remind Me Later"
                     } else {

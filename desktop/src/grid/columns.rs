@@ -662,7 +662,7 @@ pub fn builtin() -> &'static [Column] {
                 "critical_path_drag",
                 "Critical Path Drag",
                 DURATIONS,
-                90.,
+                116.,
                 K::Duration,
                 E::ReadOnly,
             ),

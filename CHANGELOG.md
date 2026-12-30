@@ -6,8 +6,11 @@ All notable changes to OpenXER are recorded here. The format follows
 
 ## [0.2.0] - 2026-12-30
 
+### Fixed
+- Ctrl+F opens Find even when an activity field has keyboard focus.
+
 ### Added
-- Critical Path Drag estimates how much earlier the project could finish if one activity had no remaining duration. Enable it in Schedule Options > Advanced and add Critical Path Drag under Durations. Use a single project with resource leveling off. Results use project working time. Thanks to @Ko7Ad for the implementation.
+- Critical Path Drag estimates how much earlier the project could finish if one activity had no remaining duration. It is calculated automatically and shown beside Total Float in the standard Activities layout. Use a single project with resource leveling off. Results use project working time. Thanks to @Ko7Ad for the implementation.
 - Help > Check for Updates opens the latest stable release information. Optional startup checks run at most once a day. Download updates from GitHub and run the installer yourself.
 
 ## [0.1.2] - 2026-11-27

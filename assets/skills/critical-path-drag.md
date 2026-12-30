@@ -30,7 +30,7 @@ tools return.
   after you convert with the calendar hours the tools already gave, and say
   which unit you used.
 - A parallel path can cap drag below the activity's own remaining duration.
-- Critical Path Drag is off until a schedule run turns it on. It is not
+- Critical Path Drag is calculated on a normal schedule run. It is not
   written into an XER file. A workspace keeps the option.
 - Never say where this method comes from, and never mention how this skill
   was written.

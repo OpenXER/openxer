@@ -1297,17 +1297,8 @@ impl App {
                     if let Ok(n) = text.trim().parse::<f64>() {
                         options.max_float_paths = n.clamp(1., 1000.) as usize;
                     }
-                    c.checkbox(
-                        "options_compute_drag",
-                        28.,
-                        280.,
-                        400.,
-                        17.,
-                        "Calculate Critical Path Drag",
-                        &mut options.compute_drag,
-                        true,
-                    );
-                    let drag_on = options.compute_drag;
+                    c.bold(28., 280., 17., "Critical Path Drag");
+                    let drag_on = !options.do_level;
                     c.label(
                         46.,
                         308.,
@@ -2206,7 +2197,7 @@ fn default_options(current: &ScheduleOptions) -> ScheduleOptions {
         float_paths_use_total: true,
         max_float_paths: 10,
         float_paths_end_activity: None,
-        compute_drag: false,
+        compute_drag: true,
         drag_float_hours: 0,
         ..current.clone()
     }
@@ -2421,18 +2412,13 @@ pub(crate) fn build_log(
         ));
         log.push(leader("Number of paths to calculate", o.max_float_paths));
     }
-    log.push(leader(
-        "Calculate Critical Path Drag",
-        yes_no(o.compute_drag),
-    ));
-    if o.compute_drag {
+    if o.do_level {
+        log.push("Critical Path Drag is not calculated on a leveled schedule.".into());
+    } else if o.drag_float_hours > 0 {
         log.push(leader(
             "Also calculate drag for total float at most (hours)",
             o.drag_float_hours,
         ));
-        if o.do_level {
-            log.push("Critical Path Drag is not calculated on a leveled schedule.".into());
-        }
     }
     log.push(String::new());
     let entry = |i: usize| {

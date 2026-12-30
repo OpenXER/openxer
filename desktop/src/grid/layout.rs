@@ -270,7 +270,7 @@ pub struct Layout {
 
 /// The default column set, as the reference starts: Activity ID, Activity
 /// Name, Original Duration, Remaining Duration, Schedule % Complete, Start,
-/// Finish, Total Float. Dates show no time by default, so the date columns
+/// Finish, Total Float and Critical Path Drag. Dates show no time by default, so the date columns
 /// are narrower. The legacy defaults of tests (`crate::defaults`) are
 /// `earlier_columns`.
 pub fn default_columns() -> Vec<ColumnSetting> {
@@ -286,6 +286,7 @@ pub fn default_columns() -> Vec<ColumnSetting> {
         ("start", 75.),
         ("finish", 75.),
         ("total_float", 65.),
+        ("critical_path_drag", 116.),
     ])
 }
 

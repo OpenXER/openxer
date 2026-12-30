@@ -15,6 +15,21 @@ fn driver() -> Driver {
     d
 }
 
+#[test]
+fn ctrl_f_opens_find_from_a_focused_details_field() {
+    let mut d = driver();
+    d.select(1);
+    d.frames(2);
+    d.click("detail_activity_name");
+    assert!(d.ctx.wants_keyboard_input());
+    d.key_with(Key::F, ctrl());
+    d.frames(3);
+    assert!(d.has("find_what"));
+    d.key(Key::Escape);
+    d.frames(2);
+    assert!(d.app.grid.dialogs.find.is_none());
+}
+
 fn alt() -> egui::Modifiers {
     egui::Modifiers::ALT
 }

@@ -788,9 +788,7 @@ impl Store {
         Ok(project)
     }
     fn load_drag_options(&self, id: i64, project: &mut ProjectData) -> Result<(), String> {
-        if self.preference(&format!("compute_drag:{id}"))?.as_deref() == Some("1") {
-            project.model.options.compute_drag = true;
-        }
+        project.model.options.compute_drag = true;
         if let Some(hours) = self.preference(&format!("drag_float_hours:{id}"))? {
             if let Ok(n) = hours.parse::<i64>() {
                 project.model.options.drag_float_hours = n.max(0);
@@ -924,7 +922,18 @@ pub fn adopt_document(p: &mut ProjectData, mut doc: Document) -> Result<(), Stri
     doc.warnings = p.document.warnings.clone();
     let mut q = ProjectData::from_document(doc, p.model.project.proj_id, p.source_name.clone())?;
     q.model.options.do_level = p.model.options.do_level;
-    q.model.options.compute_drag = p.model.options.compute_drag;
+    q.model.options.compute_drag = true;
+    // Workspace dictionary reconciliation can reorder rows. Drag is
+    // calculated in memory and has no field in the serialized document.
+    let drag: HashMap<_, _> = p
+        .model
+        .activities
+        .iter()
+        .filter_map(|a| a.critical_path_drag.map(|d| (a.task_id, d)))
+        .collect();
+    for a in &mut q.model.activities {
+        a.critical_path_drag = drag.get(&a.task_id).copied();
+    }
     q.model.options.drag_float_hours = p.model.options.drag_float_hours;
     q.warnings = std::mem::take(&mut p.warnings);
     *p = q;

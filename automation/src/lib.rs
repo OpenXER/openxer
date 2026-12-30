@@ -1531,7 +1531,7 @@ pub fn schedule_project(project: &mut ProjectData, patch: &SchedulePatch) -> Res
     set!(float_paths_use_total, float_paths_use_total);
     set!(max_float_paths, max_float_paths);
     set!(float_paths_end_activity, float_paths_end_activity);
-    set!(compute_drag, compute_drag);
+    o.compute_drag = patch.compute_drag.unwrap_or(true);
     set!(drag_float_hours, drag_float_hours);
     if o.drag_float_hours < 0 {
         return Err(AutomationError::new(

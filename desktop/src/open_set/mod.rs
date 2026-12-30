@@ -1033,8 +1033,8 @@ pub(crate) fn run_multi_schedule_job(
                 Ok(()) => {
                     diag.phase_start(op, "schedule_model_report");
                     let ts = Instant::now();
-                    let r = scheduler::schedule_with_resources_report(&mut p.model, &p.resources)
-                        .map(|_| ());
+                    let r =
+                        crate::scheduling::schedule_single(&mut p.model, &p.resources).map(|_| ());
                     diag.phase_done(op, "schedule_model_report", ts.elapsed().as_millis());
                     r
                 }

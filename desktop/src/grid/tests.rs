@@ -22,6 +22,11 @@ fn scheduled_starter() -> ProjectData {
 fn drag_is_read_only_and_uses_project_periods_even_in_an_activity_row() {
     let mut p = scheduled_starter();
     let catalog = columns::catalog(&p);
+    assert!(p
+        .model
+        .activities
+        .iter()
+        .any(|a| a.driving_path && a.critical_path_drag.is_some()));
     let drag = columns::find(&catalog, "critical_path_drag").unwrap();
     let float = columns::find(&catalog, "total_float").unwrap();
     assert_eq!(drag.editor, columns::Editor::ReadOnly);

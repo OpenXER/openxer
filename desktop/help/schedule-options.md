@@ -21,7 +21,7 @@ On the **Advanced** tab:
 - **Calculate multiple float paths**: finds the chains of activities that lead into the activity picked in **Display multiple float paths ending with activity**, ranked by **Total Float** or **Free Float**. **Specify the number of paths to calculate** sets how many, from 1 to 1000.
 
 ## Critical Path Drag
-On **Advanced**, select **Calculate Critical Path Drag** and schedule one project with leveling off. Add **Durations > Critical Path Drag** to the Activities table. For each driving activity, OpenXER sets its remaining duration to zero on a separate copy and measures how much earlier the project finishes in project working time. A parallel path can limit the gain.
+OpenXER calculates Critical Path Drag automatically when you schedule one project with leveling off. The standard Activities layout shows it beside Total Float. In a custom layout, add **Durations > Critical Path Drag**. For each driving activity, OpenXER sets its remaining duration to zero on a separate copy and measures how much earlier the project finishes in project working time. A parallel path can limit the gain.
 
 Leave the threshold at zero to check only the driving path. A positive threshold also checks activities with total float at or below that many hours. Each extra activity can add another schedule run. A blank means no result. Zero means the activity was checked and the finish did not improve. Do not add drag values together. Run Schedule again after edits.
 

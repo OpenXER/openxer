@@ -266,7 +266,7 @@ Edit flags: `--input FILE (--output NEW_FILE | --dry-run) [--project ID] [--work
 | `compute_drag` | Boolean; calculate Critical Path Drag after the run (on by default, false skips trial runs) |
 | `drag_float_hours` | Integer hours of total float; 0 means the driving path only |
 
-Options left out keep the loaded settings. Scheduling uses the project's calendars, resource limits, priorities, assignments and options. Workspaces keep the resource leveling toggle and the Critical Path Drag options; XER has no project field for them, so give `--level` again when scheduling an exported XER. `load` returns `critical_path_drag_minutes` (working minutes) when the workspace option is on; the value is empty until drag has been calculated, and a leveled run leaves it empty.
+Options left out keep the loaded settings. Scheduling uses the project's calendars, resource limits, priorities, assignments and options. Workspaces keep the resource leveling toggle and the Critical Path Drag options; XER has no project field for them, so give `--level` again when scheduling an exported XER. `load` returns `critical_path_drag_minutes` (project working minutes saved by removing remaining duration and early date constraints on that activity together) when the workspace option is on; the value is empty until drag has been calculated, and a leveled run leaves it empty.
 
 The report separates `generated` fields (null before) from `changed` fields (with `before` and `after`). Counts cover every activity; the `changes` list holds at most 200 activities, with `changes_truncated` and `change_limit`. Use `load` on the output to see the full result. Public `remaining_start` and `remaining_finish` are the exported remaining dates.
 

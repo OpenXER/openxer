@@ -1,10 +1,10 @@
 //! Critical Path Drag (DRAG-1): how much the project finish would shrink if
-//! one activity's remaining duration were zero. The value is the working
+//! one activity's remaining duration and early date gates were removed. The value is the working
 //! time on the project calendar between the recalculated finish and the
 //! original finish, so parallel paths cap it. Nested runs turn the option
 //! off. Dates and float of the live model are left unchanged.
 use crate::{
-    model::{Model, TaskType},
+    model::{Activity, ConstraintDragDetail, CstrType, Model, TaskType},
     scheduler,
 };
 
@@ -13,6 +13,7 @@ use crate::{
 pub fn calculate_critical_path_drag(model: &mut Model) -> Result<(), String> {
     for a in &mut model.activities {
         a.critical_path_drag = None;
+        a.constraint_drag_detail = None;
     }
     if !model.options.compute_drag || model.options.do_level {
         return Ok(());
@@ -35,20 +36,87 @@ pub fn calculate_critical_path_drag(model: &mut Model) -> Result<(), String> {
         })
         .collect();
     for i in candidates {
-        if model.activities[i].rem <= 0 {
-            model.activities[i].critical_path_drag = Some(0);
-            continue;
-        }
-        let mut clone = model.clone();
-        clone.options.compute_drag = false;
-        // Path ranking is a report. It cannot change the trial finish.
-        clone.options.multiple_float_paths = false;
-        clone.activities[i].rem = 0;
-        clone.rebuild_links()?;
-        scheduler::schedule(&mut clone)?;
-        let new_finish = clone.project.scd_end.unwrap_or(original_finish);
-        let drag = shrink_minutes(model, new_finish, original_finish);
-        model.activities[i].critical_path_drag = Some(drag);
+        let a = &model.activities[i];
+        let duration = a.rem > 0;
+        let primary = a.cstr.early_gate() && a.cstr_date.is_some();
+        let secondary = a.cstr2.early_gate() && a.cstr_date2.is_some();
+        let trial = |change: &dyn Fn(&mut Activity)| -> Result<_, String> {
+            let mut copy = model.clone();
+            copy.options.compute_drag = false;
+            copy.options.multiple_float_paths = false;
+            change(&mut copy.activities[i]);
+            copy.rebuild_links()?;
+            scheduler::schedule(&mut copy)?;
+            let finish = copy.project.scd_end.unwrap_or(original_finish);
+            let activity = &copy.activities[i];
+            Ok((
+                shrink_minutes(model, finish, original_finish),
+                finish,
+                activity.late_finish,
+            ))
+        };
+        let duration_only = if duration {
+            trial(&|t| t.rem = 0)?.0
+        } else {
+            0
+        };
+        let (value, detail) = if primary || secondary {
+            let release = |t: &mut Activity| {
+                if primary {
+                    t.cstr = CstrType::None;
+                    t.cstr_date = None;
+                }
+                if secondary {
+                    t.cstr2 = CstrType::None;
+                    t.cstr_date2 = None;
+                }
+            };
+            let (constraint_only, released_finish, late) = trial(&release)?;
+            let combined = if duration {
+                trial(&|t| {
+                    release(t);
+                    t.rem = 0;
+                })?
+                .0
+            } else {
+                constraint_only
+            };
+            // A late date can reflect another deadline. Test it before
+            // showing it as a target for the same project finish.
+            let mut milestone_target = None;
+            if constraint_only > 0 && a.task_type == TaskType::FinMile && primary != secondary {
+                let (kind, date) = if primary {
+                    (a.cstr, a.cstr_date)
+                } else {
+                    (a.cstr2, a.cstr_date2)
+                };
+                if let Some(target) = late.filter(|d| Some(*d) < date && kind.ef_replaces()) {
+                    let (_, finish, _) = trial(&|t| {
+                        if primary {
+                            t.cstr_date = Some(target);
+                        } else {
+                            t.cstr_date2 = Some(target);
+                        }
+                    })?;
+                    if finish == released_finish {
+                        milestone_target = Some(target);
+                    }
+                }
+            }
+            (
+                combined,
+                Some(ConstraintDragDetail {
+                    duration_only,
+                    constraint_only,
+                    released_finish,
+                    milestone_target,
+                }),
+            )
+        } else {
+            (duration_only, None)
+        };
+        model.activities[i].critical_path_drag = Some(value);
+        model.activities[i].constraint_drag_detail = detail;
     }
     Ok(())
 }

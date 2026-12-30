@@ -5,7 +5,7 @@
 use openxer_engine::{
     calendar::{CalendarAdapter, WorkCalendar},
     drag::calculate_critical_path_drag,
-    model::{Activity, Link, LinkType, Model, ProjectSettings, StatusType, TaskType},
+    model::{Activity, CstrType, Link, LinkType, Model, ProjectSettings, StatusType, TaskType},
     options::ScheduleOptions,
     scheduler,
 };
@@ -288,4 +288,47 @@ fn a_near_critical_threshold_includes_activities_within_that_float() {
     run(&mut m);
     // C has 5 days = 40 hours of float, so the 40-hour threshold includes it.
     assert_eq!(drag_of(&m, "C"), Some(0));
+}
+
+#[test]
+fn power_milestone_drag_stops_at_the_other_path() {
+    let mut power = mile(1, "Power");
+    power.cstr = CstrType::FinishOnAfter;
+    power.cstr_date = Some(at(4, 16, 0));
+    let mut m = model(
+        vec![power, task(2, "Ready", 3), task(3, "Test", 1)],
+        vec![tie(0, 2), tie(1, 2)],
+        drag_on(),
+    );
+    run(&mut m);
+    let a = &m.activities[0];
+    assert_eq!(a.critical_path_drag, Some(2 * HOUR8));
+    let d = a.constraint_drag_detail.unwrap();
+    assert_eq!(d.duration_only, 0);
+    assert_eq!(d.constraint_only, 2 * HOUR8);
+    assert_eq!(d.released_finish, at(3, 16, 0));
+    assert_eq!(d.milestone_target, Some(at(2, 16, 0)));
+    assert_eq!(a.cstr_date, Some(at(4, 16, 0)));
+    assert_eq!(m.project.scd_end, Some(at(7, 16, 0)));
+}
+
+#[test]
+fn combined_drag_does_not_add_overlapping_savings() {
+    let mut work = task(1, "Work", 3);
+    work.cstr2 = CstrType::StartOnAfter;
+    work.cstr_date2 = Some(at(2, 8, 0));
+    let mut m = model(
+        vec![work, task(2, "Other", 4), mile(3, "Done")],
+        vec![tie(0, 2), tie(1, 2)],
+        drag_on(),
+    );
+    run(&mut m);
+    let d = m.activities[0].constraint_drag_detail.unwrap();
+    assert_eq!(d.duration_only, HOUR8);
+    assert_eq!(d.constraint_only, HOUR8);
+    assert_eq!(drag_of(&m, "Work"), Some(HOUR8));
+    assert_eq!(m.activities[0].cstr_date2, Some(at(2, 8, 0)));
+    m.options.compute_drag = false;
+    run(&mut m);
+    assert!(m.activities[0].constraint_drag_detail.is_none());
 }

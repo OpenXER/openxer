@@ -721,6 +721,7 @@ impl<'a> Scheduler<'a> {
             t.total_float = None;
             t.free_float = None;
             t.critical_path_drag = None;
+            t.constraint_drag_detail = None;
             if !self.model.options.retained_logic {
                 t.early_start = None;
                 t.early_finish = None;
@@ -942,6 +943,7 @@ fn clear_calculated(model: &mut Model) {
         a.float_path = 0;
         a.float_path_order = 0;
         a.critical_path_drag = None;
+        a.constraint_drag_detail = None;
     }
 }
 

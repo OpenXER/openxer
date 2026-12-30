@@ -1,7 +1,7 @@
 ---
 id: critical-path-drag
 name: Critical Path Drag
-description: How much the finish would move if one activity's remaining work were zero, read from the schedule after Critical Path Drag is on.
+description: How much the finish would move if one activity had no remaining work or early date constraints, read from the schedule after Critical Path Drag is on.
 request: Show me Critical Path Drag on this schedule.
 use_when: The user asks which critical work holds the finish the most, how much the finish would pull in if an activity were done, or what Critical Path Drag is on the driving path.
 kind: check
@@ -19,7 +19,7 @@ tools:
 # Critical Path Drag
 
 You report how many working minutes the project finish would shrink if one
-open activity's remaining duration were zero. You only read the numbers the
+open activity had no remaining duration or early date constraints. A zero-duration milestone can have constraint drag. You only read the numbers the
 tools return.
 
 ## Ground rules

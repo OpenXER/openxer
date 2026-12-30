@@ -927,10 +927,16 @@ pub fn adopt_document(p: &mut ProjectData, mut doc: Document) -> Result<(), Stri
         .model
         .activities
         .iter()
-        .filter_map(|a| a.critical_path_drag.map(|d| (a.task_id, d)))
+        .filter_map(|a| {
+            a.critical_path_drag
+                .map(|d| (a.task_id, (d, a.constraint_drag_detail)))
+        })
         .collect();
     for a in &mut q.model.activities {
-        a.critical_path_drag = drag.get(&a.task_id).copied();
+        if let Some(&(value, detail)) = drag.get(&a.task_id) {
+            a.critical_path_drag = Some(value);
+            a.constraint_drag_detail = detail;
+        }
     }
     q.model.options.drag_float_hours = p.model.options.drag_float_hours;
     q.warnings = std::mem::take(&mut p.warnings);

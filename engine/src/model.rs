@@ -189,10 +189,19 @@ pub struct Activity {
     pub target_finish: Option<i64>,
     pub float_path: i64,
     pub float_path_order: i64,
-    /// Working minutes the project finish would shrink if this activity's
-    /// remaining duration were zero (DRAG-1). `None` when drag was not
-    /// calculated for this activity.
+    /// Project working minutes saved in a single trial removing remaining
+    /// duration and early date gates together. None means untested.
     pub critical_path_drag: Option<i64>,
+    pub constraint_drag_detail: Option<ConstraintDragDetail>,
+}
+
+/// Independent scenarios for the Drag tooltip, never added together.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ConstraintDragDetail {
+    pub duration_only: i64,
+    pub constraint_only: i64,
+    pub released_finish: i64,
+    pub milestone_target: Option<i64>,
 }
 impl Activity {
     /// True when the activity's status is Completed.

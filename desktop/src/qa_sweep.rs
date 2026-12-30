@@ -1583,6 +1583,7 @@ pub(crate) fn as_saved(model: &Model) -> Model {
     for a in &mut m.activities {
         // This derived display value has no stored XER field.
         a.critical_path_drag = None;
+        a.constraint_drag_detail = None;
         if a.is_completed() {
             a.rem_restart = a.restart;
             a.rem_reend = a.reend;

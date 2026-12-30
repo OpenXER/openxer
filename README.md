@@ -16,11 +16,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/OpenXER/openxer/releases/latest/download/OpenXER-0.1.2-setup.exe">
+  <a href="https://github.com/OpenXER/openxer/releases/latest/download/OpenXER-0.2.0-setup.exe">
     <img alt="Download for Windows (.exe)" src="https://img.shields.io/badge/Download%20for%20Windows-.exe%20installer-0078d7?style=for-the-badge&logo=windows">
   </a>
   &nbsp;
-  <a href="https://github.com/OpenXER/openxer/releases/latest/download/OpenXER-0.1.2-x86_64.AppImage">
+  <a href="https://github.com/OpenXER/openxer/releases/latest/download/OpenXER-0.2.0-x86_64.AppImage">
     <img alt="Download for Linux (AppImage)" src="https://img.shields.io/badge/Download%20for%20Linux-AppImage-e95420?style=for-the-badge&logo=linux&logoColor=white">
   </a>
 </p>
@@ -236,12 +236,16 @@ Tools: `openxer_inspect`, `openxer_load`, `openxer_schedule`, `openxer_apply`, `
 
 ## Install
 
+**Updating OpenXER.** Save your work and close OpenXER and any running OpenXER CLI sessions. On Windows, run the new installer using the same installation scope and folder. It replaces both programs and keeps the separate workspace. For a portable copy, back up the workspace and replace only the program files. Keep openxer.db and backups.
+
+From v0.2.0, choose **Help > Check for Updates**. Optional startup checks contact GitHub at most once per 24 hours. GitHub receives a normal HTTPS request including the app version and your IP address. No project or account information is sent. Checks are off by default and work continues offline. Downloads and installation require your action.
+
 Download directly from the **[Latest Release](https://github.com/OpenXER/openxer/releases/latest)**:
 
 | Platform | Recommended download | Portable download |
 |---|---|---|
-| **Windows 10/11 (64-bit)** | [**OpenXER-0.1.2-setup.exe**](https://github.com/OpenXER/openxer/releases/latest/download/OpenXER-0.1.2-setup.exe) (installer, no admin needed) | [OpenXER-0.1.2-windows-x64.zip](https://github.com/OpenXER/openxer/releases/latest/download/OpenXER-0.1.2-windows-x64.zip) |
-| **Linux (x86_64, X11/Wayland)** | [**OpenXER-0.1.2-x86_64.AppImage**](https://github.com/OpenXER/openxer/releases/latest/download/OpenXER-0.1.2-x86_64.AppImage) (single file, `chmod +x` and run) | [OpenXER-0.1.2-linux-x86_64.tar.gz](https://github.com/OpenXER/openxer/releases/latest/download/OpenXER-0.1.2-linux-x86_64.tar.gz) |
+| **Windows 10/11 (64-bit)** | [**OpenXER-0.2.0-setup.exe**](https://github.com/OpenXER/openxer/releases/latest/download/OpenXER-0.2.0-setup.exe) (installer, no admin needed) | [OpenXER-0.2.0-windows-x64.zip](https://github.com/OpenXER/openxer/releases/latest/download/OpenXER-0.2.0-windows-x64.zip) |
+| **Linux (x86_64, X11/Wayland)** | [**OpenXER-0.2.0-x86_64.AppImage**](https://github.com/OpenXER/openxer/releases/latest/download/OpenXER-0.2.0-x86_64.AppImage) (single file, `chmod +x` and run) | [OpenXER-0.2.0-linux-x86_64.tar.gz](https://github.com/OpenXER/openxer/releases/latest/download/OpenXER-0.2.0-linux-x86_64.tar.gz) |
 
 Verify checksums with [SHA256SUMS.txt](https://github.com/OpenXER/openxer/releases/latest/download/SHA256SUMS.txt).
 

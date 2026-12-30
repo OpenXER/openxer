@@ -248,6 +248,7 @@ impl App {
 
     pub(super) fn dialogs(&mut self, ctx: &egui::Context) {
         self.link_editor_dialog(ctx);
+        self.updates_dialog(ctx);
 
         if self.show_about {
             let mut ok = false;

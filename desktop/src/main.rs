@@ -86,6 +86,7 @@ mod ui_batch1_renders;
 #[cfg(test)]
 mod ui_batch3_renders;
 mod user_prefs;
+mod updates;
 mod util;
 mod view;
 mod views;
@@ -126,6 +127,7 @@ struct App {
     show_schedule: bool,
     show_log: bool,
     show_about: bool,
+    updates: updates::State,
     data_date: String,
     must_finish: String,
     log: Vec<String>,
@@ -256,6 +258,7 @@ impl App {
             show_schedule: false,
             show_log: false,
             show_about: false,
+            updates: updates::State::default(),
             data_date,
             must_finish,
             log: vec![],
@@ -525,6 +528,7 @@ fn main() -> eframe::Result<()> {
         Box::new(move |cc| {
             let cloak = window_place::StartupCloak::engage(defer_maximize);
             let mut app = App::new(&cc.egui_ctx, store, project);
+            app.startup_update_check(&cc.egui_ctx);
             app.startup_cloak = cloak;
             if empty {
                 app.enter_empty_workspace();

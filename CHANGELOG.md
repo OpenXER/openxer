@@ -4,6 +4,12 @@ All notable changes to OpenXER are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/). The newest release is at the top.
 
+## [0.2.0] - 2026-12-30
+
+### Added
+- Critical Path Drag estimates how much earlier the project could finish if one activity had no remaining duration. Enable it in Schedule Options > Advanced and add Critical Path Drag under Durations. Use a single project with resource leveling off. Results use project working time. Thanks to @Ko7Ad for the implementation.
+- Help > Check for Updates opens the latest stable release information. Optional startup checks run at most once a day. Download updates from GitHub and run the installer yourself.
+
 ## [0.1.2] - 2026-11-27
 
 ### Changed

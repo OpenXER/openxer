@@ -164,6 +164,7 @@ pub const REGISTRY: &[(&str, Agent)] = &[
     ("menu_context_help", View),
     ("menu_hint_help", View),
     ("menu_whats_new", View),
+    ("menu_updates", View),
     // ------------------------------------------------ Activity Details tabs
     ("detail_tab_general", Ops(&["set_activity"])),
     ("detail_tab_status", Ops(&["set_activity"])),

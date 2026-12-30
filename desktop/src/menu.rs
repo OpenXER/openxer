@@ -975,6 +975,9 @@ impl App {
         ) {
             self.open_whats_new();
         }
+        if self.item(ui, "menu_updates", Item::new("Check for &Updates...")) {
+            self.check_updates(ui.ctx(), true);
+        }
     }
 
     /// Zoom In / Zoom Out around the chart center along the measured zoom

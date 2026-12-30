@@ -263,8 +263,10 @@ Edit flags: `--input FILE (--output NEW_FILE | --dry-run) [--project ID] [--work
 | `multiple_float_paths`, `float_paths_use_total` | Booleans |
 | `max_float_paths` | Positive integer when multiple paths are on |
 | `float_paths_end_activity` | Numeric task_id of an activity in the project (another id is refused); `null` clears it |
+| `compute_drag` | Boolean; calculate Critical Path Drag after the run (off by default) |
+| `drag_float_hours` | Integer hours of total float; 0 means the driving path only |
 
-Options left out keep the loaded settings. Scheduling uses the project's calendars, resource limits, priorities, assignments and options. Workspaces keep the resource leveling toggle; XER has no project field for it, so give `--level` again when scheduling an exported XER.
+Options left out keep the loaded settings. Scheduling uses the project's calendars, resource limits, priorities, assignments and options. Workspaces keep the resource leveling toggle and the Critical Path Drag options; XER has no project field for them, so give `--level` and `compute_drag` again when scheduling an exported XER. `load` returns `critical_path_drag_minutes` (working minutes) when the workspace option is on; the value is empty until drag has been calculated, and a leveled run leaves it empty.
 
 The report separates `generated` fields (null before) from `changed` fields (with `before` and `after`). Counts cover every activity; the `changes` list holds at most 200 activities, with `changes_truncated` and `change_limit`. Use `load` on the output to see the full result. Public `remaining_start` and `remaining_finish` are the exported remaining dates.
 

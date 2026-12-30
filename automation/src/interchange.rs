@@ -363,6 +363,8 @@ pub(crate) fn import_into_workspace(
                     (p, Value::Null)
                 };
                 p.model.options.do_level = level;
+                crate::storage::load_drag_options_pub(&tx, id, &mut p)?;
+                openxer_engine::drag::fill_critical_path_drag(&mut p.model).map_err(invalid)?;
                 p.model.validate().map_err(invalid)?;
                 // Replace reads the project whole from the file: none of its
                 // dictionary rows are the ones the target read.

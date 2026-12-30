@@ -1083,6 +1083,31 @@ fn columns_dialog_adds_removes_orders_edits_and_defaults() {
     assert!(app.grid.dialogs.columns.is_some());
     // Open the Durations group, pick Original Duration, add it.
     click(&mut app, &ctx, "columns_group_Durations", &mut time);
+    // Durations is alphabetical, so Critical Path Drag sits above Original
+    // Duration and the short list may need a scroll.
+    let hover = rect(&app, "columns_group_Durations").center();
+    for _ in 0..20 {
+        if app
+            .action_rects
+            .contains_key("columns_available_original_duration")
+        {
+            break;
+        }
+        frame(
+            &mut app,
+            &ctx,
+            vec![
+                egui::Event::PointerMoved(hover),
+                egui::Event::MouseWheel {
+                    unit: egui::MouseWheelUnit::Point,
+                    delta: egui::Vec2::new(0., -16.),
+                    modifiers: Default::default(),
+                },
+            ],
+            &mut time,
+        );
+        frame(&mut app, &ctx, vec![], &mut time);
+    }
     click(
         &mut app,
         &ctx,
@@ -1103,6 +1128,8 @@ fn columns_dialog_adds_removes_orders_edits_and_defaults() {
             .collect()
     };
     assert_eq!(draft(&app)[2], "original_duration");
+    // Close Durations so the later groups are on screen again.
+    click(&mut app, &ctx, "columns_group_Durations", &mut time);
     // Add a code column too.
     click(&mut app, &ctx, "columns_group_Activity Codes", &mut time);
     click(&mut app, &ctx, "columns_available_code:Area", &mut time);

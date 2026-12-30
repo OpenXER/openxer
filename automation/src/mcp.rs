@@ -693,6 +693,7 @@ fn options_schema() -> Value {
         "use_must_finish",
         "multiple_float_paths",
         "float_paths_use_total",
+        "compute_drag",
     ] {
         p.insert(field.into(), json!({"type":"boolean"}));
     }
@@ -715,6 +716,10 @@ fn options_schema() -> Value {
     p.insert(
         "max_float_paths".into(),
         json!({"type":"integer","minimum":1}),
+    );
+    p.insert(
+        "drag_float_hours".into(),
+        json!({"type":"integer","minimum":0}),
     );
     p.insert(
         "float_paths_end_activity".into(),

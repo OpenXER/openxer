@@ -468,6 +468,7 @@ fn field_value(p: &ProjectData, ix: &Index, i: usize, field: Field) -> Value {
         Field::DurationPercent => Value::Percent(duration_percent()),
         Field::TotalFloat => a.total_float.map_or(Value::Empty, Value::Duration),
         Field::FreeFloat => a.free_float.map_or(Value::Empty, Value::Duration),
+        Field::CriticalPathDrag => a.critical_path_drag.map_or(Value::Empty, Value::Duration),
         Field::FloatPath => Value::Number(a.float_path as f64),
         Field::FloatPathOrder => Value::Number(a.float_path_order as f64),
         Field::PhysicalPercent => Value::Percent(d.map_or(0., |d| d.percent)),

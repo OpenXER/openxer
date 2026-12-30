@@ -407,6 +407,7 @@ pub const BUILT_IN: &[(&str, &str)] = built_in![
     "change-interview",
     "compare-files",
     "contingency-float",
+    "critical-path-drag",
     "critical-path-explained",
     "duration-review",
     "export-pack",

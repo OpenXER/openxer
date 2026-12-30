@@ -646,7 +646,7 @@ fn load_without_the_new_options_is_unchanged() {
         .collect();
     assert!(!keys.iter().any(|k| *k == "wbs" || *k == "critical"));
     assert!(keys.iter().any(|k| *k == "documents"));
-    assert_eq!(keys.len(), 19, "{keys:?}");
+    assert_eq!(keys.len(), 20, "{keys:?}");
 }
 
 #[test]

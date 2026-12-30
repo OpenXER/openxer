@@ -189,6 +189,10 @@ pub struct Activity {
     pub target_finish: Option<i64>,
     pub float_path: i64,
     pub float_path_order: i64,
+    /// Working minutes the project finish would shrink if this activity's
+    /// remaining duration were zero (DRAG-1). `None` when drag was not
+    /// calculated for this activity.
+    pub critical_path_drag: Option<i64>,
 }
 impl Activity {
     /// True when the activity's status is Completed.
@@ -589,6 +593,9 @@ impl Model {
         {
             validate_minute(minute, self.origin_serial)?;
             validate_date_horizon(minute, self.origin_serial)?;
+        }
+        if self.options.drag_float_hours < 0 {
+            return Err("drag_float_hours must be zero or more".into());
         }
         if self.options.multiple_float_paths {
             if self.options.max_float_paths == 0 {

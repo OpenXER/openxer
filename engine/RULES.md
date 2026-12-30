@@ -726,6 +726,16 @@ re-derived here.
 
 **Evidence.** Not measured by breaking the rule. No reference output exists. The order of float paths and the tie breaking are design choices pinned only by agreement with the earlier implementation's fixtures.
 
+### DRAG-1
+
+**Rule.** When Critical Path Drag is on, each open driving-path activity (and, when the near-critical hours are above zero, each open activity whose total float is at most that many hours) stores the working minutes, on the project calendar, by which the project finish would move earlier if that activity's remaining duration were zero. Parallel paths cap the value below the activity's own duration. A zero remaining duration stores zero. Completed work, level-of-effort work and summaries are left unset. Nested schedule runs turn the option off. A leveled run, a multi-project run, or the option off leaves every value unset. Calculating drag does not change dates, float or driving flags.
+
+**Tests.** `drag::drag_stays_unset_when_the_option_is_off`, `drag::a_single_chain_has_drag_equal_to_remaining_duration`, `drag::a_parallel_path_caps_drag_below_the_activity_duration`, `drag::a_zero_duration_driving_milestone_has_zero_drag`, `drag::completed_work_has_no_drag_and_keeps_cleared_remaining_dates`, `drag::drag_does_not_change_the_scheduled_dates_or_float`, `drag::nested_runs_leave_the_option_off`, `drag::drag_counts_working_minutes_across_a_weekend`, `drag::a_leveled_run_leaves_drag_unset`, `drag::a_near_critical_threshold_includes_activities_within_that_float`
+
+**Evidence.** No stored output. The rule is the recalculation definition: remaining duration set to zero, the schedule run again, the finish compared. Assumptions: remaining duration (not original duration) is what is removed; Must Finish By still uses the scheduled finish, so float-critical and driving-path sets can differ; resource leveling is not recalculated inside the nested runs. The option is off by default.
+
+**Limitations.** Drag Cost, scenario what-if, Gantt colouring and leveled-schedule drag are not part of this rule. Drag is a calculated field and is not written to an XER TASK column. A workspace keeps the option and fills drag again on load from the stored dates, float and driving flags.
+
 
 ### FEAT-3
 

@@ -610,6 +610,7 @@ impl Store {
             self.marks.borrow_mut().insert(key, mark);
             changed = document;
         }
+        self.save_drag_options(id, p)?;
         Ok((id, changed))
     }
     /// Give closed workspace project `id` an internal project number no
@@ -782,7 +783,34 @@ impl Store {
         }
         let mut project = ProjectData::from_document(document, pid, source)?;
         project.model.options.do_level = level;
+        self.load_drag_options(id, &mut project)?;
+        openxer_engine::drag::fill_critical_path_drag(&mut project.model)?;
         Ok(project)
+    }
+    fn load_drag_options(&self, id: i64, project: &mut ProjectData) -> Result<(), String> {
+        if self.preference(&format!("compute_drag:{id}"))?.as_deref() == Some("1") {
+            project.model.options.compute_drag = true;
+        }
+        if let Some(hours) = self.preference(&format!("drag_float_hours:{id}"))? {
+            if let Ok(n) = hours.parse::<i64>() {
+                project.model.options.drag_float_hours = n.max(0);
+            }
+        }
+        Ok(())
+    }
+    fn save_drag_options(&self, id: i64, project: &ProjectData) -> Result<(), String> {
+        self.set_preference(
+            &format!("compute_drag:{id}"),
+            if project.model.options.compute_drag {
+                "1"
+            } else {
+                "0"
+            },
+        )?;
+        self.set_preference(
+            &format!("drag_float_hours:{id}"),
+            &project.model.options.drag_float_hours.to_string(),
+        )
     }
     pub fn clear_last(&self) {
         let _ = self
@@ -896,6 +924,8 @@ pub fn adopt_document(p: &mut ProjectData, mut doc: Document) -> Result<(), Stri
     doc.warnings = p.document.warnings.clone();
     let mut q = ProjectData::from_document(doc, p.model.project.proj_id, p.source_name.clone())?;
     q.model.options.do_level = p.model.options.do_level;
+    q.model.options.compute_drag = p.model.options.compute_drag;
+    q.model.options.drag_float_hours = p.model.options.drag_float_hours;
     q.warnings = std::mem::take(&mut p.warnings);
     *p = q;
     Ok(())

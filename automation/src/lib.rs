@@ -93,6 +93,8 @@ pub struct SchedulePatch {
     pub multiple_float_paths: Option<bool>,
     pub float_paths_use_total: Option<bool>,
     pub max_float_paths: Option<usize>,
+    pub compute_drag: Option<bool>,
+    pub drag_float_hours: Option<i64>,
     #[serde(deserialize_with = "nullable")]
     pub float_paths_end_activity: Option<Option<i64>>,
 }
@@ -1529,6 +1531,14 @@ pub fn schedule_project(project: &mut ProjectData, patch: &SchedulePatch) -> Res
     set!(float_paths_use_total, float_paths_use_total);
     set!(max_float_paths, max_float_paths);
     set!(float_paths_end_activity, float_paths_end_activity);
+    set!(compute_drag, compute_drag);
+    set!(drag_float_hours, drag_float_hours);
+    if o.drag_float_hours < 0 {
+        return Err(AutomationError::new(
+            "invalid_arguments",
+            "drag_float_hours must be zero or more",
+        ));
+    }
     if patch.max_float_paths == Some(0) {
         return Err(AutomationError::new(
             "invalid_arguments",
@@ -1772,6 +1782,7 @@ pub fn calculated_json(p: &ProjectData, a: &Activity) -> Value {
            "late_start":date(p,a.late_start),"late_finish":date(p,a.late_finish),
            "remaining_start":date(p,a.restart),"remaining_finish":date(p,a.reend),
            "remaining_duration_minutes":a.rem,"total_float_minutes":a.total_float,"free_float_minutes":a.free_float,
+           "critical_path_drag_minutes":a.critical_path_drag,
            "driving_path":a.driving_path,"float_path":a.float_path,"float_path_order":a.float_path_order})
 }
 fn activity_json(p: &ProjectData, a: &Activity) -> Value {
@@ -1838,5 +1849,6 @@ pub fn project_json(p: &ProjectData) -> Value {
              "ignore_external_relationships":o.out_of_sequence==OutOfSequence::None,"open_ends_critical":o.open_end_uses_early,
              "use_must_finish":o.use_must_finish,"multiple_float_paths":o.multiple_float_paths,
              "float_paths_use_total":o.float_paths_use_total,"max_float_paths":o.max_float_paths,
-             "float_paths_end_activity":o.float_paths_end_activity}})
+             "float_paths_end_activity":o.float_paths_end_activity,
+             "compute_drag":o.compute_drag,"drag_float_hours":o.drag_float_hours}})
 }

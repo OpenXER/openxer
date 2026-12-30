@@ -30,6 +30,7 @@ pub const FIELDS: &[&str] = &[
     "remaining_duration_minutes",
     "total_float_minutes",
     "free_float_minutes",
+    "critical_path_drag_minutes",
     "driving_path",
     "float_path",
     "float_path_order",

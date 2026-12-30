@@ -720,6 +720,7 @@ impl<'a> Scheduler<'a> {
             t.expect_end = None;
             t.total_float = None;
             t.free_float = None;
+            t.critical_path_drag = None;
             if !self.model.options.retained_logic {
                 t.early_start = None;
                 t.early_finish = None;
@@ -730,7 +731,8 @@ impl<'a> Scheduler<'a> {
     }
     /// PASS-8: a fresh schedule, in this order: forward pass, backward pass,
     /// as-late-as-possible, float, level of effort, planned dates, summaries,
-    /// leveling, longest path, float paths, completed-work cleanup.
+    /// leveling, longest path, float paths, Critical Path Drag, completed-work
+    /// cleanup.
     pub fn schedule_now(&mut self) -> Result<(), String> {
         self.schedule_now_with_resources(None)
     }
@@ -811,6 +813,11 @@ impl<'a> Scheduler<'a> {
             self.calculate_driving_path();
         }
         crate::features::calculate_multiple_float_paths(self.model)?;
+        // DRAG-1: nested CPM on a clone; skipped for a multi-project run
+        // and for a leveled run (the drag pass itself leaves values unset).
+        if self.partition.is_none() {
+            crate::drag::calculate_critical_path_drag(self.model)?;
+        }
         self.clear_completed_dates();
         Ok(())
     }
@@ -934,6 +941,7 @@ fn clear_calculated(model: &mut Model) {
         a.driving_path = false;
         a.float_path = 0;
         a.float_path_order = 0;
+        a.critical_path_drag = None;
     }
 }
 

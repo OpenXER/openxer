@@ -83,9 +83,9 @@ Press <kbd>F8</kbd> (or **AI Agents > Chat**) to open AI Chat docked beside your
 - **OpenAI-compatible API:** point at any compatible endpoint with your own API key.
 - **Local model on your PC:** point at Ollama, LM Studio or another local server so nothing leaves your machine.
 
-### 30 prebuilt scheduling skills
+### 31 prebuilt scheduling skills
 
-OpenXER ships with **30 built-in scheduling skills** (`assets/skills/`) covering real project controls workflows, plus interactive playbooks in Chat. Connected agents discover and load the matching skill automatically, or you can open **AI Agents > Skills** to browse, edit, copy a ready-to-paste prompt, or author your own firm's standards in plain Markdown.
+OpenXER ships with **31 built-in scheduling skills** (`assets/skills/`) covering real project controls workflows, plus interactive playbooks in Chat. Connected agents discover and load the matching skill automatically, or you can open **AI Agents > Skills** to browse, edit, copy a ready-to-paste prompt, or author your own firm's standards in plain Markdown.
 
 <p align="center"><img src="docs/images/ai-skills.png" alt="The AI Agents > Skills dialog listing OpenXER's 30 built-in scheduling skills with the Logic Health Check skill selected" width="100%"><br><sub>AI Agents &gt; Skills: browse, customize or add Markdown scheduling skills shared across the app, CLI and MCP server.</sub></p>
 
@@ -94,7 +94,7 @@ OpenXER ships with **30 built-in scheduling skills** (`assets/skills/`) covering
 | **Build & Scope** | `build-schedule`, `add-scope`, `resource-load`, `change-interview`, `schedule-basis` |
 | **Weekly Updates** | `progress-update`, `update-review`, `look-ahead`, `milestone-status`, `compare-files` |
 | **Audits & Health** | `logic-health-check`, `schedule-review`, `baseline-review`, `baseline-variance`, `float-constraint-review`, `calendar-duration-check`, `duration-review`, `activity-definition-review`, `sequence-review`, `resource-loading-review`, `schedule-maturity`, `levels-of-detail` |
-| **Delay, Risk & Recovery** | `critical-path-explained`, `near-critical-paths`, `recovery-schedule`, `time-impact`, `contingency-float`, `risk-read` |
+| **Delay, Risk & Recovery** | `critical-path-explained`, `critical-path-drag`, `near-critical-paths`, `recovery-schedule`, `time-impact`, `contingency-float`, `risk-read` |
 | **Executive Outputs** | `one-page-schedule`, `export-pack` |
 
 Skills are plain Markdown files under [assets/skills/](assets/skills/): you do not need to write Rust to contribute. Fork the repo and open a pull request to improve a skill or share a new one with other schedulers.

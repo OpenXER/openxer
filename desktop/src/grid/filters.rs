@@ -370,9 +370,10 @@ impl<'a> Prepared<'a> {
             return true;
         };
         let value = columns::value(p, ix, column, i);
+        let row = columns::duration_row(column, i);
         let typed = |s: &str, date: &Option<Option<Value>>| match date {
             Some(resolved) => resolved.clone(),
-            None => columns::parse_input(p, Some(i), column.kind, s).ok(),
+            None => columns::parse_input(p, row, column.kind, s).ok(),
         };
         let test = openxer_xer::edit::fields::Test {
             op: self.c.op,
@@ -383,7 +384,7 @@ impl<'a> Prepared<'a> {
         openxer_xer::edit::fields::holds(
             &test,
             &value,
-            &|| columns::display(p, Some(i), &value).to_lowercase(),
+            &|| columns::display(p, row, &value).to_lowercase(),
             &|high| {
                 if high {
                     typed(&self.c.high, &self.high_date)

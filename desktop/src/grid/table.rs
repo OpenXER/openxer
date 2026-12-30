@@ -590,7 +590,7 @@ impl App {
             .map(|i| {
                 columns::display(
                     shown,
-                    Some(i),
+                    columns::duration_row(column, i),
                     &columns::shown_value(shown, &cache.ix, column, i),
                 )
             })
@@ -916,7 +916,7 @@ impl App {
             let text = if boxed {
                 String::new()
             } else {
-                columns::display(self.shown(), Some(i), &shown)
+                columns::display(self.shown(), columns::duration_row(column, i), &shown)
             };
             // An indicator field shows its disc before the name.
             if column.editor == Editor::Choice && matches!(column.source, columns::Source::Udf(_)) {

@@ -883,6 +883,12 @@ fn periods(p: &ProjectData, activity: Option<usize>) -> format::Periods {
     )
 }
 
+/// Drag measures project work, even on a row with a different calendar.
+/// None selects project periods in both duration formatting and parsing.
+pub fn duration_row(column: &Column, index: usize) -> Option<usize> {
+    (column.source != Source::Field(Field::CriticalPathDrag)).then_some(index)
+}
+
 /// Table text for a value, in the user's display formats. Every table cell,
 /// band total, filter comparison, find/replace match and export of "what you
 /// see" goes through here. `activity` picks the calendar for durations.

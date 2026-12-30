@@ -680,7 +680,7 @@ impl App {
                             .iter()
                             .map(|c| {
                                 let v = columns::shown_value(shown, &ix, c, i);
-                                columns::display(shown, Some(i), &v)
+                                columns::display(shown, columns::duration_row(c, i), &v)
                             })
                             .collect(),
                         values,

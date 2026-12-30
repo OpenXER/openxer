@@ -41,6 +41,8 @@ pub fn calculate_critical_path_drag(model: &mut Model) -> Result<(), String> {
         }
         let mut clone = model.clone();
         clone.options.compute_drag = false;
+        // Path ranking is a report. It cannot change the trial finish.
+        clone.options.multiple_float_paths = false;
         clone.activities[i].rem = 0;
         clone.rebuild_links()?;
         scheduler::schedule(&mut clone)?;

@@ -626,8 +626,12 @@ impl Parts {
         self.ac += o.ac;
         self.etc += o.etc;
     }
-    fn ratio(a: f64, b: f64) -> Option<f64> {
-        (b.abs() > 1e-9).then(|| a / b)
+    pub(crate) fn ratio(a: f64, b: f64) -> Option<f64> {
+        if b.abs() > 1e-9 {
+            Some(a / b)
+        } else {
+            None
+        }
     }
     pub fn spi(&self) -> Option<f64> {
         Self::ratio(self.ev, self.pv)
@@ -791,7 +795,11 @@ pub fn curved_planned_value(
     }
     let rest = (bac - weight).max(0.);
     let total = weight + rest;
-    (weight > 0. && total > 0.).then(|| bac * (planned + rest * linear) / total)
+    if weight > 0. && total > 0. {
+        Some(bac * (planned + rest * linear) / total)
+    } else {
+        None
+    }
 }
 
 /// The parts of one activity from its figures: `bl` its earned value

@@ -1051,7 +1051,15 @@ fn chatgpt_stop_cancels_the_turn() {
     slow.stall = Duration::from_secs(3);
     rig.plan.queue(slow);
     Ask::new(CHATGPT, "Hi").send(&mut b, &sample());
-    std::thread::sleep(Duration::from_millis(100));
+    // Stop only once the server has taken the slow reply for this turn.
+    let deadline = Instant::now() + Duration::from_secs(30);
+    while !rig.plan.replies.lock().unwrap().is_empty() {
+        assert!(
+            Instant::now() < deadline,
+            "the first request reaches the server"
+        );
+        std::thread::sleep(Duration::from_millis(5));
+    }
     let started = Instant::now();
     b.stop();
     std::thread::sleep(Duration::from_millis(200));

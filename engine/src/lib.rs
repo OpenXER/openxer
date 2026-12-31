@@ -11,6 +11,7 @@
 
 pub mod calendar;
 pub mod cpm;
+pub mod drag;
 pub mod features;
 pub mod fixture;
 pub mod model;

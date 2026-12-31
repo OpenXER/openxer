@@ -680,7 +680,7 @@ impl App {
                             .iter()
                             .map(|c| {
                                 let v = columns::shown_value(shown, &ix, c, i);
-                                columns::display(shown, Some(i), &v)
+                                columns::display(shown, columns::duration_row(c, i), &v)
                             })
                             .collect(),
                         values,
@@ -838,6 +838,27 @@ impl App {
         match current {
             Some(mut l) => {
                 crate::theme::legacy::upgrade_bands(&mut l.group_sort);
+                // Upgrade the previous standard set once. Preserve custom
+                // widths and leave all other layouts alone.
+                if l.name == layout::STANDARD_NAME
+                    && self
+                        .store
+                        .preference("drag_column_v1")
+                        .ok()
+                        .flatten()
+                        .is_none()
+                    && l.columns
+                        .iter()
+                        .map(|c| c.id.as_str())
+                        .eq(layout::default_columns()
+                            .iter()
+                            .filter(|c| c.id != "critical_path_drag")
+                            .map(|c| c.id.as_str()))
+                    && crate::defaults::reference()
+                {
+                    l.columns
+                        .push(layout::ColumnSetting::new("critical_path_drag", 116.));
+                }
                 self.grid.layout = l;
             }
             None => {
@@ -845,6 +866,7 @@ impl App {
                 self.migrate_old_columns();
             }
         }
+        let _ = self.store.set_preference("drag_column_v1", "1");
         self.grid.snapshot = self.grid.layout.to_json().to_string();
         let _ = self
             .store

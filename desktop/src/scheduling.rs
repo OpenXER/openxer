@@ -85,10 +85,7 @@ pub(crate) fn run_single_schedule_job(
     report(phase_label, 0.38);
     diag.phase_start(op, "schedule_model_report");
     let t = Instant::now();
-    let held = match scheduler::schedule_with_resources_report(
-        &mut job.project.model,
-        &job.project.resources,
-    ) {
+    let held = match schedule_single(&mut job.project.model, &job.project.resources) {
         Ok(held) => held,
         Err(e) => {
             diag.phase_done(op, "schedule_model_report", t.elapsed().as_millis());
@@ -503,6 +500,30 @@ pub(super) fn same_schedule_inputs(a: &Model, b: &Model) -> bool {
             .all(|(x, y)| activity(x) == activity(y))
 }
 
+/// Drag is a derived activity field in the desktop app. The engine's
+/// switch is still needed for nested trials and headless batch callers.
+pub(super) fn schedule_single(
+    model: &mut Model,
+    inputs: &openxer_engine::features::LevelingInputs,
+) -> Result<Vec<i64>, String> {
+    with_drag(model, |m| {
+        scheduler::schedule_with_resources_report(m, inputs)
+    })
+}
+
+// Keep this runtime switch out of project comparisons, exports and undo.
+fn with_drag<T>(model: &mut Model, calculate: impl FnOnce(&mut Model) -> T) -> T {
+    let previous = model.options.compute_drag;
+    model.options.compute_drag = true;
+    let result = calculate(model);
+    model.options.compute_drag = previous;
+    result
+}
+
+pub(super) fn fill_drag(model: &mut Model) -> Result<(), String> {
+    with_drag(model, openxer_engine::drag::fill_critical_path_drag)
+}
+
 pub(super) fn schedule_model(
     model: &mut Model,
     inputs: &openxer_engine::features::LevelingInputs,
@@ -518,7 +539,7 @@ pub(super) fn schedule_model_report(
     model: &mut Model,
     inputs: &openxer_engine::features::LevelingInputs,
 ) -> Result<Vec<i64>, String> {
-    let held = scheduler::schedule_with_resources_report(model, inputs)?;
+    let held = schedule_single(model, inputs)?;
     note_scheduled(model);
     Ok(held)
 }

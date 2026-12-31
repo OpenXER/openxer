@@ -107,8 +107,8 @@ impl OpenSet {
 /// workspace database.
 pub(crate) fn empty_placeholder() -> ProjectData {
     let mut cal = openxer_xer::calendar_data::CalendarData::default();
-    for day in 1..=5 {
-        cal.week[day] = vec![(8 * 60, 12 * 60), (13 * 60, 17 * 60)];
+    for day in &mut cal.week[1..=5] {
+        *day = vec![(8 * 60, 12 * 60), (13 * 60, 17 * 60)];
     }
     let cal_text = cal.serialize();
     let text = format!(
@@ -1033,8 +1033,8 @@ pub(crate) fn run_multi_schedule_job(
                 Ok(()) => {
                     diag.phase_start(op, "schedule_model_report");
                     let ts = Instant::now();
-                    let r = scheduler::schedule_with_resources_report(&mut p.model, &p.resources)
-                        .map(|_| ());
+                    let r =
+                        crate::scheduling::schedule_single(&mut p.model, &p.resources).map(|_| ());
                     diag.phase_done(op, "schedule_model_report", ts.elapsed().as_millis());
                     r
                 }

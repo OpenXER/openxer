@@ -413,6 +413,8 @@ pub fn edit(
             let mut p = ProjectData::from_document(doc, pid, loaded.project.source_name.clone())
                 .map_err(invalid)?;
             p.model.options.do_level = loaded.project.model.options.do_level;
+            p.model.options.compute_drag = loaded.project.model.options.compute_drag;
+            p.model.options.drag_float_hours = loaded.project.model.options.drag_float_hours;
             p.model.validate().map_err(invalid)?;
             reverted = Some((row.short_name.clone(), p));
             Ok(ops::Change::default())

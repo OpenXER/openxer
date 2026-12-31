@@ -81,6 +81,12 @@ pub struct ScheduleOptions {
     /// negative-lag FF or nonpositive-lag SF candidate at a day's first work
     /// start on the previous working finish (ADM-1).
     pub finish_on_valid_time: bool,
+    /// Calculate Critical Path Drag after a schedule run (DRAG-1). Off by
+    /// default: each candidate is a nested full CPM pass.
+    pub compute_drag: bool,
+    /// Also calculate drag for open activities whose total float is at most
+    /// this many hours. 0 means the driving path only (DRAG-1).
+    pub drag_float_hours: i64,
 }
 impl Default for ScheduleOptions {
     fn default() -> Self {
@@ -101,6 +107,8 @@ impl Default for ScheduleOptions {
             max_float_paths: 10,
             float_paths_end_activity: None,
             finish_on_valid_time: false,
+            compute_drag: false,
+            drag_float_hours: 0,
         }
     }
 }

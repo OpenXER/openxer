@@ -93,7 +93,7 @@ fn a_task(d: &Driver) -> usize {
         .expect("a task with dates")
 }
 
-const REFERENCE_COLUMNS: [&str; 8] = [
+const REFERENCE_COLUMNS: [&str; 9] = [
     "activity_id",
     "activity_name",
     "original_duration",
@@ -102,6 +102,7 @@ const REFERENCE_COLUMNS: [&str; 8] = [
     "start",
     "finish",
     "total_float",
+    "critical_path_drag",
 ];
 const REFERENCE_TABS: [&str; 5] = [
     "general",

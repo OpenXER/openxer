@@ -1297,6 +1297,30 @@ impl App {
                     if let Ok(n) = text.trim().parse::<f64>() {
                         options.max_float_paths = n.clamp(1., 1000.) as usize;
                     }
+                    c.bold(28., 280., 17., "Critical Path Drag");
+                    let drag_on = !options.do_level;
+                    c.label(
+                        46.,
+                        308.,
+                        13.,
+                        "Also calculate drag for total float at most (hours)",
+                        drag_on,
+                    );
+                    let mut drag_hours = options.drag_float_hours.to_string();
+                    c.spin(
+                        "options_drag_float_hours",
+                        46.,
+                        328.,
+                        73.,
+                        23.,
+                        &mut drag_hours,
+                        1.,
+                        0.0..=10000.,
+                        drag_on,
+                    );
+                    if let Ok(n) = drag_hours.trim().parse::<f64>() {
+                        options.drag_float_hours = n.clamp(0., 10000.) as i64;
+                    }
                 } else {
                     let mut ignore = options.out_of_sequence == OutOfSequence::None;
                     // Written only when clicked, so OK with nothing touched
@@ -2173,6 +2197,8 @@ fn default_options(current: &ScheduleOptions) -> ScheduleOptions {
         float_paths_use_total: true,
         max_float_paths: 10,
         float_paths_end_activity: None,
+        compute_drag: false,
+        drag_float_hours: 0,
         ..current.clone()
     }
 }
@@ -2385,6 +2411,14 @@ pub(crate) fn build_log(
             end,
         ));
         log.push(leader("Number of paths to calculate", o.max_float_paths));
+    }
+    if o.do_level {
+        log.push("Critical Path Drag is not calculated on a leveled schedule.".into());
+    } else if o.drag_float_hours > 0 {
+        log.push(leader(
+            "Also calculate drag for total float at most (hours)",
+            o.drag_float_hours,
+        ));
     }
     log.push(String::new());
     let entry = |i: usize| {

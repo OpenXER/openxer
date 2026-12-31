@@ -210,7 +210,7 @@ impl Figures {
     /// has a zero divisor.
     pub fn value(&self, field: &str) -> Option<f64> {
         let x = &self.parts;
-        let ratio = |a: f64, b: f64| (b.abs() > 1e-9).then(|| a / b);
+        let ratio = Parts::ratio;
         let v = match field {
             "drtn_pct_spent" => ratio(self.actual, self.original)? * 100.,
             "act_pct_spent" => ratio(x.ac, x.bac)? * 100.,

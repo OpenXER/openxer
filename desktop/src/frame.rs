@@ -189,10 +189,18 @@ impl App {
         // A report tab has the focus: Print (see `print_command`) and Refresh act
         // on its report.
         let report_tab = self.current_report_tab();
+        // A page viewer owns Ctrl+F. Other main-window editors use the
+        // same commit/defer path for Find as for Save and Schedule.
+        let viewer_open = self.print.preview.is_some()
+            || self.reports.page_preview.is_some()
+            || report_tab.is_some();
         let deferred = ctx
             .data_mut(|d| d.remove_temp::<Option<Accel>>(deferred_accel_id()))
             .flatten();
-        if let Some(accel) = deferred.or_else(|| pressed_accel(ctx)).filter(|_| !modal) {
+        if let Some(accel) = deferred
+            .or_else(|| pressed_accel(ctx))
+            .filter(|a| !modal && (*a != Accel::Find || !viewer_open))
+        {
             if !typing || deferred.is_some() {
                 self.run_accel(accel, report_tab);
             } else if let Some((activity, field)) = self.edit_cell.take() {
@@ -262,13 +270,6 @@ impl App {
         if findable && ctx.input(|i| i.key_pressed(Key::F3)) && (open || find_alone) {
             self.run_find_next();
         }
-        // A page viewer has its own Find (Ctrl+F).
-        let viewer_open = self.print.preview.is_some()
-            || self.reports.page_preview.is_some()
-            || report_tab.is_some();
-        if open && !viewer_open && accel_pressed(ctx, egui::Modifiers::COMMAND, Key::F) {
-            self.open_find(false);
-        }
         if open
             && !viewer_open
             && (accel_pressed(ctx, egui::Modifiers::COMMAND, Key::H)
@@ -324,6 +325,7 @@ impl App {
         report_tab: Option<crate::reports::report_tab::ReportTabId>,
     ) {
         match accel {
+            Accel::Find => self.open_find(false),
             Accel::Open => self.open_project_dialog(),
             Accel::CloseAll => self.close_all_projects(),
             Accel::Save => self.save(),
@@ -496,11 +498,13 @@ enum Accel {
     CloseView,
     Refresh,
     Schedule,
+    Find,
 }
 
 /// The accelerators of [`Accel`], each with exactly its modifiers: Ctrl+Shift+S
 /// is not Ctrl+S, and AltGr (Ctrl+Alt to Windows) is not Ctrl.
-const ACCELERATORS: [(egui::Modifiers, Key, Accel); 9] = [
+const ACCELERATORS: [(egui::Modifiers, Key, Accel); 10] = [
+    (egui::Modifiers::COMMAND, Key::F, Accel::Find),
     (egui::Modifiers::COMMAND, Key::O, Accel::Open),
     (egui::Modifiers::COMMAND, Key::W, Accel::CloseAll),
     (egui::Modifiers::COMMAND, Key::S, Accel::Save),
@@ -521,7 +525,16 @@ fn pressed_accel(ctx: &egui::Context) -> Option<Accel> {
 
 /// `key` was pressed with exactly `mods`.
 fn accel_pressed(ctx: &egui::Context, mods: egui::Modifiers, key: Key) -> bool {
-    ctx.input(|i| i.key_pressed(key) && i.modifiers.matches_exact(mods))
+    // A busy frame can receive both the keystroke and Ctrl-up. The
+    // modifiers attached to the key press are authoritative.
+    ctx.input(|i| {
+        i.events.iter().any(|e| {
+            matches!(e,
+                egui::Event::Key { key: pressed, pressed: true, modifiers, .. }
+                    if *pressed == key && modifiers.matches_exact(mods)
+            )
+        })
+    })
 }
 
 fn deferred_accel_id() -> egui::Id {

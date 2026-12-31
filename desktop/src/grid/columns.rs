@@ -99,6 +99,7 @@ pub enum Field {
     DurationPercent,
     TotalFloat,
     FreeFloat,
+    CriticalPathDrag,
     FloatPath,
     FloatPathOrder,
     ActivityPercent,
@@ -168,6 +169,7 @@ impl Field {
             Field::DurationPercent => S::DurationPercent,
             Field::TotalFloat => S::TotalFloat,
             Field::FreeFloat => S::FreeFloat,
+            Field::CriticalPathDrag => S::CriticalPathDrag,
             Field::FloatPath => S::FloatPath,
             Field::FloatPathOrder => S::FloatPathOrder,
             Field::ActivityPercent => S::ActivityPercent,
@@ -656,6 +658,15 @@ pub fn builtin() -> &'static [Column] {
                 E::ReadOnly,
             ),
             spec(
+                F::CriticalPathDrag,
+                "critical_path_drag",
+                "Critical Path Drag",
+                DURATIONS,
+                116.,
+                K::Duration,
+                E::ReadOnly,
+            ),
+            spec(
                 F::FloatPath,
                 "float_path",
                 "Float Path",
@@ -870,6 +881,12 @@ fn periods(p: &ProjectData, activity: Option<usize>) -> format::Periods {
         || format::project_periods(p),
         |i| format::activity_periods(p, i),
     )
+}
+
+/// Drag measures project work, even on a row with a different calendar.
+/// None selects project periods in both duration formatting and parsing.
+pub fn duration_row(column: &Column, index: usize) -> Option<usize> {
+    (column.source != Source::Field(Field::CriticalPathDrag)).then_some(index)
 }
 
 /// Table text for a value, in the user's display formats. Every table cell,

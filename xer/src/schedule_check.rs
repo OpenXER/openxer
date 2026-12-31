@@ -544,7 +544,9 @@ pub fn run_check_with(
                 .iter()
                 .filter(|&&i| model.activities[i].act_finish.is_some())
                 .count();
-            index = (!due.is_empty()).then(|| completed as f64 / due.len() as f64);
+            if !due.is_empty() {
+                index = Some(completed as f64 / due.len() as f64);
+            }
             (
                 due.iter()
                     .copied()

@@ -590,7 +590,7 @@ impl App {
             .map(|i| {
                 columns::display(
                     shown,
-                    Some(i),
+                    columns::duration_row(column, i),
                     &columns::shown_value(shown, &cache.ix, column, i),
                 )
             })
@@ -916,7 +916,7 @@ impl App {
             let text = if boxed {
                 String::new()
             } else {
-                columns::display(self.shown(), Some(i), &shown)
+                columns::display(self.shown(), columns::duration_row(column, i), &shown)
             };
             // An indicator field shows its disc before the name.
             if column.editor == Editor::Choice && matches!(column.source, columns::Source::Udf(_)) {
@@ -925,6 +925,35 @@ impl App {
                     crate::details::record_tabs::paint_indicator(&cols, center, color);
                     cell.min.x += 16.;
                 }
+            }
+            if column.source == columns::Source::Field(columns::Field::CriticalPathDrag)
+                && pointer.is_some_and(|pos| {
+                    full.contains(pos) && table.contains(pos) && pos.x >= content
+                })
+            {
+                let p = self.shown();
+                let a = &p.model.activities[i];
+                self.grid.cells.constraint_hint = a.critical_path_drag.map(|_| {
+                    let duration = |v| columns::display(p, None, &columns::Value::Duration(v));
+                    let date = |v| crate::format::date(p.model.origin_serial, Some(v));
+                    if let Some(d) = a.constraint_drag_detail {
+                        let mut tip = if a.rem > 0 {
+                            format!("Combined drag  {text}\nDuration alone  {}\nDate constraints alone  {}",
+                                duration(d.duration_only), duration(d.constraint_only))
+                        } else {
+                            format!("Date constraint drag  {text}")
+                        };
+                        if d.constraint_only > 0 {
+                            tip.push_str(&format!("\nProject finish without date gates  {}", date(d.released_finish)));
+                            if let Some(target) = d.milestone_target {
+                                tip.push_str(&format!("\nMilestone date for the same gain  {}", date(target)));
+                            }
+                        }
+                        tip
+                    } else {
+                        format!("Duration drag  {text}")
+                    }
+                });
             }
             // A constrained Start or Finish names its constraint on hover,
             // with or without Hint Help.

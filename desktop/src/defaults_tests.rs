@@ -91,7 +91,8 @@ fn activities_columns_are_the_reference_set() {
             "schedule_percent_complete",
             "start",
             "finish",
-            "total_float"
+            "total_float",
+            "critical_path_drag"
         ]
     );
     assert_eq!(d.app.grid.layout.columns, layout::default_columns());

@@ -1,6 +1,6 @@
 use crate::{project_json, AutomationError, Result};
 use openxer_xer::{Document, ProjectData};
-use rusqlite::{params, Connection, OpenFlags};
+use rusqlite::{params, Connection, OpenFlags, OptionalExtension};
 use serde_json::{json, Value};
 use std::{fs, io::Read, path::Path};
 
@@ -283,6 +283,11 @@ pub(crate) fn load(
     if let Some(level) = level {
         project.model.options.do_level = level;
     }
+    if let Some(id) = wid {
+        let c = read_database(input)?;
+        load_drag_options(&c, id, &mut project)?;
+    }
+    openxer_engine::drag::fill_critical_path_drag(&mut project.model).map_err(invalid)?;
     project.model.validate().map_err(invalid)?;
     Ok(Loaded {
         project,
@@ -350,6 +355,7 @@ pub(crate) fn store_with(
             c.execute("INSERT INTO projects(source_name,project_key,title,xer_content,source_windows_encoding,level_resources) VALUES(?1,?2,?3,?4,?5,?6)",params![p.source_name,p.model.project.proj_id,p.model.project.name,if shared { String::new() } else { doc.text() },p.document.windows_encoding,p.model.options.do_level]).map_err(io)?;
             let id = c.last_insert_rowid();
             if !shared {
+                save_drag_options(c, id, p)?;
                 return Ok((id, vec![]));
             }
             id
@@ -373,7 +379,62 @@ pub(crate) fn store_with(
     if count != 1 {
         return Err(invalid("Selected workspace row disappeared"));
     }
+    save_drag_options(c, id, p)?;
     Ok((id, events))
+}
+
+fn pref(c: &Connection, key: &str) -> Result<Option<String>> {
+    c.query_row("SELECT value FROM preferences WHERE key=?1", [key], |r| {
+        r.get(0)
+    })
+    .optional()
+    .map_err(io)
+}
+
+fn set_pref(c: &Connection, key: &str, value: &str) -> Result<()> {
+    c.execute(
+        "INSERT INTO preferences(key,value) VALUES(?1,?2) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+        params![key, value],
+    )
+    .map(|_| ())
+    .map_err(io)
+}
+
+pub(crate) fn load_drag_options_pub(
+    c: &Connection,
+    id: i64,
+    project: &mut ProjectData,
+) -> Result<()> {
+    load_drag_options(c, id, project)
+}
+
+fn load_drag_options(c: &Connection, id: i64, project: &mut ProjectData) -> Result<()> {
+    if pref(c, &format!("compute_drag:{id}"))?.as_deref() == Some("1") {
+        project.model.options.compute_drag = true;
+    }
+    if let Some(hours) = pref(c, &format!("drag_float_hours:{id}"))? {
+        if let Ok(n) = hours.parse::<i64>() {
+            project.model.options.drag_float_hours = n.max(0);
+        }
+    }
+    Ok(())
+}
+
+fn save_drag_options(c: &Connection, id: i64, p: &ProjectData) -> Result<()> {
+    set_pref(
+        c,
+        &format!("compute_drag:{id}"),
+        if p.model.options.compute_drag {
+            "1"
+        } else {
+            "0"
+        },
+    )?;
+    set_pref(
+        c,
+        &format!("drag_float_hours:{id}"),
+        &p.model.options.drag_float_hours.to_string(),
+    )
 }
 
 /// The XER text an export writes for project `pid` of `loaded`: from a

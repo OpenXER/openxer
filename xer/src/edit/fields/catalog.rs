@@ -64,6 +64,10 @@ pub enum Field {
     DurationPercent,
     TotalFloat,
     FreeFloat,
+    /// Working minutes the project finish would shrink if this activity's
+    /// remaining duration were zero. Empty until a schedule run with the
+    /// option on.
+    CriticalPathDrag,
     FloatPath,
     FloatPathOrder,
     ActivityPercent,
@@ -357,6 +361,13 @@ pub fn builtin() -> &'static [FieldDef] {
                 F::FreeFloat,
                 "free_float",
                 "Free Float",
+                K::Duration,
+                E::ReadOnly,
+            ),
+            def(
+                F::CriticalPathDrag,
+                "critical_path_drag",
+                "Critical Path Drag",
                 K::Duration,
                 E::ReadOnly,
             ),

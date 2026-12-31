@@ -189,6 +189,19 @@ pub struct Activity {
     pub target_finish: Option<i64>,
     pub float_path: i64,
     pub float_path_order: i64,
+    /// Project working minutes saved in a single trial removing remaining
+    /// duration and early date gates together. None means untested.
+    pub critical_path_drag: Option<i64>,
+    pub constraint_drag_detail: Option<ConstraintDragDetail>,
+}
+
+/// Independent scenarios for the Drag tooltip, never added together.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ConstraintDragDetail {
+    pub duration_only: i64,
+    pub constraint_only: i64,
+    pub released_finish: i64,
+    pub milestone_target: Option<i64>,
 }
 impl Activity {
     /// True when the activity's status is Completed.
@@ -589,6 +602,9 @@ impl Model {
         {
             validate_minute(minute, self.origin_serial)?;
             validate_date_horizon(minute, self.origin_serial)?;
+        }
+        if self.options.drag_float_hours < 0 {
+            return Err("drag_float_hours must be zero or more".into());
         }
         if self.options.multiple_float_paths {
             if self.options.max_float_paths == 0 {

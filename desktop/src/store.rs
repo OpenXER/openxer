@@ -610,6 +610,7 @@ impl Store {
             self.marks.borrow_mut().insert(key, mark);
             changed = document;
         }
+        self.save_drag_options(id, p)?;
         Ok((id, changed))
     }
     /// Give closed workspace project `id` an internal project number no
@@ -782,7 +783,30 @@ impl Store {
         }
         let mut project = ProjectData::from_document(document, pid, source)?;
         project.model.options.do_level = level;
+        self.load_drag_options(id, &mut project)?;
         Ok(project)
+    }
+    fn load_drag_options(&self, id: i64, project: &mut ProjectData) -> Result<(), String> {
+        if let Some(hours) = self.preference(&format!("drag_float_hours:{id}"))? {
+            if let Ok(n) = hours.parse::<i64>() {
+                project.model.options.drag_float_hours = n.max(0);
+            }
+        }
+        Ok(())
+    }
+    fn save_drag_options(&self, id: i64, project: &ProjectData) -> Result<(), String> {
+        self.set_preference(
+            &format!("compute_drag:{id}"),
+            if project.model.options.compute_drag {
+                "1"
+            } else {
+                "0"
+            },
+        )?;
+        self.set_preference(
+            &format!("drag_float_hours:{id}"),
+            &project.model.options.drag_float_hours.to_string(),
+        )
     }
     pub fn clear_last(&self) {
         let _ = self
@@ -896,6 +920,25 @@ pub fn adopt_document(p: &mut ProjectData, mut doc: Document) -> Result<(), Stri
     doc.warnings = p.document.warnings.clone();
     let mut q = ProjectData::from_document(doc, p.model.project.proj_id, p.source_name.clone())?;
     q.model.options.do_level = p.model.options.do_level;
+    q.model.options.compute_drag = p.model.options.compute_drag;
+    // Workspace dictionary reconciliation can reorder rows. Drag is
+    // calculated in memory and has no field in the serialized document.
+    let drag: HashMap<_, _> = p
+        .model
+        .activities
+        .iter()
+        .filter_map(|a| {
+            a.critical_path_drag
+                .map(|d| (a.task_id, (d, a.constraint_drag_detail)))
+        })
+        .collect();
+    for a in &mut q.model.activities {
+        if let Some(&(value, detail)) = drag.get(&a.task_id) {
+            a.critical_path_drag = Some(value);
+            a.constraint_drag_detail = detail;
+        }
+    }
+    q.model.options.drag_float_hours = p.model.options.drag_float_hours;
     q.warnings = std::mem::take(&mut p.warnings);
     *p = q;
     Ok(())

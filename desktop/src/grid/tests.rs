@@ -18,6 +18,28 @@ fn scheduled_starter() -> ProjectData {
     p
 }
 
+#[test]
+fn drag_is_read_only_and_uses_project_periods_even_in_an_activity_row() {
+    let mut p = scheduled_starter();
+    let catalog = columns::catalog(&p);
+    assert!(p
+        .model
+        .activities
+        .iter()
+        .any(|a| a.driving_path && a.critical_path_drag.is_some()));
+    let drag = columns::find(&catalog, "critical_path_drag").unwrap();
+    let float = columns::find(&catalog, "total_float").unwrap();
+    assert_eq!(drag.editor, columns::Editor::ReadOnly);
+    assert_eq!(columns::duration_row(drag, 1), None);
+    assert_eq!(columns::duration_row(float, 1), Some(1));
+    let ix = columns::Index::new((false, 0.));
+    for minutes in [None, Some(0), Some(600)] {
+        p.model.activities[1].critical_path_drag = minutes;
+        let value = columns::shown_value(&p, &ix, drag, 1);
+        assert_eq!(value, minutes.map_or(Value::Empty, Value::Duration));
+    }
+}
+
 /// The starter project plus one code type, a UDF, a notebook topic and an
 /// assignment, so every kind of column has data.
 fn rich_starter() -> ProjectData {
@@ -1083,6 +1105,31 @@ fn columns_dialog_adds_removes_orders_edits_and_defaults() {
     assert!(app.grid.dialogs.columns.is_some());
     // Open the Durations group, pick Original Duration, add it.
     click(&mut app, &ctx, "columns_group_Durations", &mut time);
+    // Durations is alphabetical, so Critical Path Drag sits above Original
+    // Duration and the short list may need a scroll.
+    let hover = rect(&app, "columns_group_Durations").center();
+    for _ in 0..20 {
+        if app
+            .action_rects
+            .contains_key("columns_available_original_duration")
+        {
+            break;
+        }
+        frame(
+            &mut app,
+            &ctx,
+            vec![
+                egui::Event::PointerMoved(hover),
+                egui::Event::MouseWheel {
+                    unit: egui::MouseWheelUnit::Point,
+                    delta: egui::Vec2::new(0., -16.),
+                    modifiers: Default::default(),
+                },
+            ],
+            &mut time,
+        );
+        frame(&mut app, &ctx, vec![], &mut time);
+    }
     click(
         &mut app,
         &ctx,
@@ -1103,6 +1150,8 @@ fn columns_dialog_adds_removes_orders_edits_and_defaults() {
             .collect()
     };
     assert_eq!(draft(&app)[2], "original_duration");
+    // Close Durations so the later groups are on screen again.
+    click(&mut app, &ctx, "columns_group_Durations", &mut time);
     // Add a code column too.
     click(&mut app, &ctx, "columns_group_Activity Codes", &mut time);
     click(&mut app, &ctx, "columns_available_code:Area", &mut time);
